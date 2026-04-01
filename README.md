@@ -39,51 +39,111 @@ Click Run → Run Module.
 
 PROGRAM:
 ```
-students = {}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Attendance System</title>
+    <style>
+        body { font-family: sans-serif; margin: 20px; line-height: 1.6; }
+        #output { background: #f4f4f4; padding: 10px; border-radius: 5px; margin-top: 20px; }
+        .warning { color: red; font-weight: bold; }
+    </style>
+</head>
+<body>
 
-def add_student():
-    name = input("Enter student name: ")
-    students[name] = []
-    print("Student added!")
+    <h2>Student Attendance System</h2>
 
-def mark_attendance():
-    name = input("Enter student name: ")
-    if name in students:
-        status = input("Enter P for Present / A for Absent: ")
-        students[name].append(status.upper())
-    else:
-        print("Student not found!")
+    <input type="text" id="name" placeholder="Enter student name">
+    <br><br>
 
-def show_attendance():
-    for name, record in students.items():
-        total = len(record)
-        present = record.count('P')
-        percentage = (present / total * 100) if total > 0 else 0
-        
-        print("\nName:", name)
-        print("Attendance:", record)
-        print("Percentage:", round(percentage, 2), "%")
-        
-        if percentage < 75:
-            print("⚠️ Low Attendance!")
+    <button onclick="addStudent()">Add Student</button>
+    <button onclick="markAttendance('P')">Mark Present</button>
+    <button onclick="markAttendance('A')">Mark Absent</button>
+    <button onclick="showReport()">Show Report</button>
+    <button onclick="clearAll()">Reset All</button>
 
-while True:
-    print("\n1.Add Student 2.Mark Attendance 3.View Report 4.Exit")
-    choice = int(input("Enter choice: "))
-    
-    if choice == 1:
-        add_student()
-    elif choice == 2:
-        mark_attendance()
-    elif choice == 3:
-        show_attendance()
-    else:
-        break
+    <pre id="output">Report will appear here...</pre>
+
+    <script>
+        let students = {};
+
+        // Helper function to get name and clear input
+        function getName() {
+            let nameInput = document.getElementById("name");
+            let name = nameInput.value.trim();
+            // Optional: convert to lowercase to avoid duplicate entries with different casing
+            return { name, nameInput };
+        }
+
+        function addStudent() {
+            let { name, nameInput } = getName();
+            
+            if (name === "") {
+                alert("Please enter a name.");
+                return;
+            }
+
+            if (!students[name]) {
+                students[name] = [];
+                alert(name + " added successfully!");
+                nameInput.value = ""; // Clear input
+            } else {
+                alert("Student already exists!");
+            }
+        }
+
+        // Consolidated Mark function
+        function markAttendance(status) {
+            let { name, nameInput } = getName();
+
+            if (students[name]) {
+                students[name].push(status);
+                alert("Marked " + (status === 'P' ? "Present" : "Absent") + " for " + name);
+                nameInput.value = ""; // Clear input
+            } else {
+                alert("Student not found! Please add them first.");
+            }
+        }
+
+        function showReport() {
+            let result = "--- ATTENDANCE REPORT ---\n\n";
+            let hasData = false;
+
+            for (let name in students) {
+                hasData = true;
+                let total = students[name].length;
+                let present = students[name].filter(x => x === "P").length;
+                let percent = total > 0 ? ((present / total) * 100).toFixed(1) : 0;
+
+                result += "Name: " + name + "\n";
+                result += "History: [" + students[name].join(", ") + "]\n";
+                result += "Percentage: " + percent + "%\n";
+
+                if (percent < 75 && total > 0) {
+                    result += "⚠️ WARNING: Low Attendance!\n";
+                }
+                result += "--------------------------\n";
+            }
+
+            document.getElementById("output").innerText = hasData ? result : "No students registered.";
+        }
+
+        function clearAll() {
+            if(confirm("Are you sure you want to delete all data?")) {
+                students = {};
+                document.getElementById("output").innerText = "Data cleared.";
+            }
+        }
+    </script>
+
+</body>
+</html>
 ```
 
 OUTPUT:
 
-<img width="862" height="558" alt="image" src="https://github.com/user-attachments/assets/0abf96d3-582e-4f31-8fe1-3453f2f5e2da" />
+<img width="896" height="463" alt="image" src="https://github.com/user-attachments/assets/46da1db4-69d8-4a60-80d8-439f53cbc775" />
 
 
 RESULT: 
